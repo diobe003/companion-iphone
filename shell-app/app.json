@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Companion",
+    "slug": "companion-shell",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "companionapp",
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": false,
+      "bundleIdentifier": "com.ben.companionshell",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Your companion listens so you can talk to her.",
+        "NSCameraUsageDescription": "Your companion can see what you show her when you turn the camera on.",
+        "NSPhotoLibraryUsageDescription": "Choose photos to send to your companion.",
+        "NSPhotoLibraryAddUsageDescription": "Save photos your companion sends you.",
+        "UIBackgroundModes": ["audio"],
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
+  }
+}
