@@ -1,0 +1,61 @@
+# Builds the iPhone app on GitHub's free Mac, without an Apple developer account.
+# The result is an unsigned .ipa; Sideloadly signs it with your free Apple ID
+# when it installs it on your iPhone.
+#
+# Run it: GitHub > your repo > Actions > "Build iPhone app" > Run workflow.
+# When it finishes (about 15-25 minutes), download "Companion-iPhone" at the bottom of the run page.
+
+name: Build iPhone app
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: shell-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install packages
+        run: npm ci || npm install
+
+      - name: Make the iPhone project
+        run: npx expo prebuild --platform ios --clean
+        env:
+          CI: 1
+
+      - name: Build the app (no signing)
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild \
+            -workspace Companion.xcworkspace \
+            -scheme Companion \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 40
+
+      - name: Package as .ipa
+        run: |
+          APP=$(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Built: $APP"
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out && zip -qry Companion.ipa Payload && ls -la Companion.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Companion-iPhone
+          path: shell-app/out/Companion.ipa
+          retention-days: 14
